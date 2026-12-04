@@ -38,12 +38,22 @@ PC 서버는 처음에 초기 pose 잡을 때만 사용 (SAM3 마스크 → Foun
 
 ## 실행코드 (객체: 각티슈)
 
+2026-09-18 각티슈 데모를 실제로 돌린 방식 그대로. 클라이언트는 wiseui-hl2-client 현재 판과 짝이다.
+
+배치 (`<WORKSPACE>`는 아무 폴더):
+
+- `server_init/` 는 이 repo 안에서 그대로 실행
+- `sam3_server.py` → sam3 체크아웃 루트에 복사
+- `fp_server_gxr.py` → FoundationPose 체크아웃 루트에 복사 (patch 적용)
+- `mesh_tissue_box/textured_meshes/` → `FoundationPose/my_data/tissue_box/textured_meshes/` 로 복사
+
 ```powershell
-# 서버 (VS Code로 wiseui-hl2 열고)
+# 서버 (윈도우)
 conda activate my_base
-$env:HL2SS_VIEWER = "D:\ProjectsTracking\wiseui-hl2\dependencies\hl2ss\viewer"
+$env:HL2SS_VIEWER = "<WORKSPACE>\hl2ss\viewer"
+$env:HL2_HOST = "<HoloLens IP>"     # 기본값이 개발 PC 환경 기준이라 꼭 지정
 $env:OBJ_TEXT = "tissue box"
-cd server\wiseui-hl2-server-local-archive
+cd <WORKSPACE>\wiseui-hl2-tracking\server_init
 python init_server.py
 ```
 
@@ -51,17 +61,17 @@ python init_server.py
 # wsl
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate sam3
-cd /mnt/d/ProjectsTracking/wiseui-hl2/dependencies/sam3
+cd /mnt/<WORKSPACE>/sam3
 python sam3_server.py
 ```
 
 ```bash
 # wsl -> docker
 docker ps -a
-docker start d4d62b7aeefa   # FoundationPose 컨테이너 (ID는 PC마다 다름)
-docker exec -it d4d62b7aeefa bash
+docker start <container>   # FoundationPose 컨테이너 (ID는 PC마다 다름)
+docker exec -it <container> bash
 
-cd /mnt/d/ProjectsTracking/wiseui-hl2/dependencies/FoundationPose
+cd /mnt/<WORKSPACE>/FoundationPose
 python fp_server_gxr.py --mesh my_data/tissue_box/textured_meshes/tissue_box_hl2c.obj
 ```
 
